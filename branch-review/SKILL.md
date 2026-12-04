@@ -69,14 +69,16 @@ Opinionated code review of the current branch versus `master`. Output goes to `R
 
 Apply in this priority order. Higher-priority categories produce harder findings (Blocker / Major); lower-priority ones produce Minor / Nit findings unless they compound.
 
-### Core (highest priority)
+### Core
 
+- **Avoid Primitive Obsession** — wrap domain concepts in types, not raw `str` / `int`. Use `UserId`, `Email`, `Amount` instead of `str` / `int`.
+- **Make illegal states unrepresentable** — factory methods (e.g. `try_create()`), validation before instantiation, no public constructors for constrained types, sum types over flag combinations.
 - **Functional Programming style** — prefer pure functions, expressions over statements, transformations over mutation.
 - **Immutability first** — mutability only at the edge (I/O boundaries). Frozen dataclasses, `@final`, `__slots__` for domain objects.
-- **Make illegal states unrepresentable** — factory methods (e.g. `try_create()`), validation before instantiation, no public constructors for constrained types, sum types over flag combinations.
 - **Clear, PO-readable names** — a Product Owner should be able to read identifiers and understand intent. No abbreviations, no jargon. Domain terms match the ubiquitous language used in tickets.
 - **Hexagonal Architecture coherence** — Domain → Application → Infrastructure → Interface. Dependency direction is sacred (domain never imports infrastructure). Ports live in application; adapters in infrastructure.
 - **File size / readability** — split files that have grown too large to scan in one screen of focus.
+
 
 ### Logic & Design
 
@@ -224,5 +226,5 @@ Rules for the output:
 
 These patterns look like violations of the generic principles above but are part of the established workflow — do NOT flag them as findings.
 
-- **Meson `.wrap` files with `revision = <branch-name>`.** In this project's release process, feature branches (e.g. `IRMADEV-XXXX`) intentionally point every changed `subprojects/*.wrap` at the matching feature branch on the vendored repo. The wraps are re-pinned to immutable SHAs by the release process at merge time, not by the branch author. Treat `revision = <ticket-name>` in a `.wrap` file as expected, not a Blocker.
-- **`service_idocdb.wrap` with a `dvpt/` KB tarball URL.** Same reason — the `dvpt/` bucket is the intended location during feature-branch work; the URL is repointed to a stable location at release time.
+- **Meson `.wrap` files with `revision = <branch-name>`.** In this project's release process, feature branches (e.g. `PROJ-1234`) intentionally point every changed `subprojects/*.wrap` at the matching feature branch on the vendored repo. The wraps are re-pinned to immutable SHAs by the release process at merge time, not by the branch author. Treat `revision = <ticket-name>` in a `.wrap` file as expected, not a Blocker.
+- **A vendored service `.wrap` (e.g. `service_example.wrap`) with a `dev/` tarball URL.** Same reason — the `dev/` bucket is the intended location during feature-branch work; the URL is repointed to a stable location at release time.
